@@ -1,5 +1,3 @@
-/// @description Step completo com atribuição individual de global.terra por amostra
-
 var pad = -1;
 for (var i = 4; i < 12; i++) {
     if (gamepad_is_connected(i)) {
@@ -8,18 +6,27 @@ for (var i = 4; i < 12; i++) {
     }
 }
 
-//INTRO
+// Cancelar / Sair a qualquer momento (ESC ou Botão 10 / pinoNegar)
+var cancelar_minigame = keyboard_check_pressed(vk_escape) || 
+                        (pad != -1 && gamepad_button_check_pressed(pad, 10));
+
+// INTRO
 if (intro) {
+    if (cancelar_minigame) {
+        global.terra = "";
+        room_goto(destino);
+        exit;
+    }
     if (typist_intro.get_state() == 1.0) {
         intro = false;
     }
 }
 else {
-    //FASE ATIVA DOS LEDS
+    // FASE ATIVA DOS LEDS
     if (!espera) {
         
-        // Botão do Sonar (Espaço / Botão 4) = Abortar e voltar para rm_1_terra sem amostra
-        if (keyboard_check_pressed(vk_space) || (pad != -1 && gamepad_button_check_pressed(pad, 4))) {
+        // Abortar e voltar para rm_1_terra sem amostra
+        if (cancelar_minigame) {
             global.terra = "";
             room_goto(destino);
             exit;
@@ -53,8 +60,8 @@ else {
         if (dir_cima)     cursor -= 8;
         cursor = clamp(cursor, 0, 31);
 
-        // Alternar LED (Enter ou Botão 5 / 8)
-        var alternar_led = keyboard_check_pressed(vk_enter) || 
+        // Alternar LED (Espaço ou Botões 5 / 8)
+        var alternar_led = keyboard_check_pressed(vk_space) || 
                            (pad != -1 && (gamepad_button_check_pressed(pad, 5) || gamepad_button_check_pressed(pad, 8)));
 
         if (alternar_led) {
@@ -83,20 +90,16 @@ else {
             }
         }
     }
-    //RESULTADO / COLETA (espera == true)
+    // RESULTADO / COLETA (espera == true)
     else {
-        // CONFIRMAR / COLETAR (Botão do Sonar: Espaço ou Botão 4)
-        if (keyboard_check_pressed(vk_space) || (pad != -1 && gamepad_button_check_pressed(pad, 4))) {
-            // Grava o ID único (1 a 6) da amostra escolhida para o obj_terminal ler no bunker
+        // CONFIRMAR / COLETAR (Espaço ou Botão 9 / pinoConfirmar)
+        if (keyboard_check_pressed(vk_space) || (pad != -1 && gamepad_button_check_pressed(pad, 9))) {
             global.terra = id_amostra_gerada;
             global.skip = true;
             room_goto(destino);
         }
-        // RECUSAR / LARGAR (Qualquer Direcional)
-        else if (keyboard_check_pressed(vk_left) || keyboard_check_pressed(vk_right) || 
-                 keyboard_check_pressed(vk_up)   || keyboard_check_pressed(vk_down)  || 
-                 (pad != -1 && (gamepad_button_check_pressed(pad, 3) || gamepad_button_check_pressed(pad, 1) || 
-                                gamepad_button_check_pressed(pad, 0) || gamepad_button_check_pressed(pad, 2)))) {
+        // CANCELAR / LARGAR (ESC ou Botão 10 / pinoNegar)
+        else if (cancelar_minigame) {
             global.terra = "";
             room_goto(destino);
         }

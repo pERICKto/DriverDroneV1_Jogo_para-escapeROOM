@@ -1,4 +1,4 @@
-/// @description Inicialização do terminal binário (2 Pontos, 6 IDs únicos de saída para global.terra)
+/// @description gabarito eInicialização do terminal binário (2 Pontos, 6 IDs únicos de saída para global.terra)
 
 // --- ESTADOS DE FLUXO ---
 intro = true;
